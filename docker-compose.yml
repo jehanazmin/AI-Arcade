@@ -1,0 +1,215 @@
+# AI Arcade: the whole system with one command.
+#
+#   docker compose up --build        then open http://localhost:3100
+#
+# With no .env (or LLM_PROVIDER=fake) every game uses the free practice model.
+# To use a real model, set LLM_PROVIDER, LLM_MODEL and LLM_API_KEY in .env (see .env.example).
+# Secrets (JWT, internal secret, database password) are made on first start and kept in the
+# arcade-secrets volume; none are in this file. `docker compose down -v` wipes all data and secrets.
+#
+# Only the page is published (port 3100, this computer only). The gateway, the games, Postgres
+# and Redis are reachable only inside the arcade network.
+# No privileged containers, no host networking, no Docker socket, no folders mounted from outside.
+
+name: ai-arcade
+
+x-python-app: &python-app
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  networks: [arcade]
+  depends_on:
+    secrets:
+      condition: service_completed_successfully
+
+x-game-env: &game-env
+  INTERNAL_SECRET: ${INTERNAL_SECRET:-}
+  INTERNAL_SECRET_FILE: /run/arcade-secrets/internal_secret
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  LLM_MODEL: ${LLM_MODEL:-fake}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
+  PRICE_INPUT_PER_M: ${PRICE_INPUT_PER_M:-0}
+  PRICE_OUTPUT_PER_M: ${PRICE_OUTPUT_PER_M:-0}
+  RECORDER_FILE: /app/data/calls/calls.jsonl
+  LOG_DIR: /app/data/logs
+  TRACE_DIR: /app/data/traces
+
+services:
+  secrets:
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICE: gateway}}
+    image: ai-arcade-gateway
+    command: ["python", "/app/docker/make_secrets.py"]
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    network_mode: none
+    volumes: [arcade-secrets:/run/arcade-secrets]
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_USER: arcade
+      POSTGRES_DB: arcade
+      POSTGRES_PASSWORD_FILE: /run/arcade-secrets/db_password
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - arcade-secrets:/run/arcade-secrets:ro
+    networks: [arcade]
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [arcade]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    networks: [arcade]
+    ports: ["127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"]   # read the reset emails at http://localhost:8025
+
+  mystery:
+    <<: *python-app
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICE: mystery}}
+    image: ai-arcade-mystery
+    environment:
+      <<: *game-env
+      PORT: "8301"
+      SERVICE_NAME: mystery
+      MYSTERY_DB: /app/data/mystery/mystery_games.sqlite
+    volumes:
+      - arcade-secrets:/run/arcade-secrets:ro
+      - mystery-data:/app/data/mystery
+      - arcade-calls:/app/data/calls
+      - arcade-logs:/app/data/logs
+    healthcheck: &python-health
+      test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  kitchen:
+    <<: *python-app
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICE: kitchen}}
+    image: ai-arcade-kitchen
+    environment:
+      <<: *game-env
+      PORT: "8302"
+      SERVICE_NAME: kitchen
+      PANTRY_SHORTCUT: ${PANTRY_SHORTCUT:-true}
+    volumes:
+      - arcade-secrets:/run/arcade-secrets:ro
+      - arcade-calls:/app/data/calls
+      - arcade-logs:/app/data/logs
+    healthcheck: *python-health
+
+  quiz:
+    <<: *python-app
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICE: quiz}}
+    image: ai-arcade-quiz
+    environment:
+      <<: *game-env
+      PORT: "8303"
+      SERVICE_NAME: quiz
+    volumes:
+      - arcade-secrets:/run/arcade-secrets:ro
+      - arcade-calls:/app/data/calls
+      - arcade-logs:/app/data/logs
+    healthcheck: *python-health
+
+  gateway:
+    <<: *python-app
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICE: gateway}}
+    image: ai-arcade-gateway
+    environment:
+      PORT: "8300"
+      SERVICE_NAME: gateway
+      DATABASE_URL_FILE: /run/arcade-secrets/database_url
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_SECRET_FILE: /run/arcade-secrets/jwt_secret
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-}
+      INTERNAL_SECRET_FILE: /run/arcade-secrets/internal_secret
+      MYSTERY_URL: http://mystery:8301
+      KITCHEN_URL: http://kitchen:8302
+      QUIZ_URL: http://quiz:8303
+      TRUSTED_PROXIES: 172.30.42.10            # the page container, below
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      GMAIL_ADDRESS: ${GMAIL_ADDRESS:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      MAILPIT_HOST: mailpit
+      MAILPIT_PORT: "1025"
+      # For `docker compose exec gateway python /app/evals/run.py` and `/app/report.py`:
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_MODEL: ${LLM_MODEL:-fake}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      PRICE_INPUT_PER_M: ${PRICE_INPUT_PER_M:-0}
+      PRICE_OUTPUT_PER_M: ${PRICE_OUTPUT_PER_M:-0}
+      RECORDER_FILE: /app/data/calls/calls.jsonl
+      LOG_DIR: /app/data/logs
+      TRACE_DIR: /app/data/traces
+    volumes:
+      - arcade-secrets:/run/arcade-secrets:ro
+      - arcade-calls:/app/data/calls
+      - arcade-logs:/app/data/logs
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mystery: {condition: service_healthy}
+      kitchen: {condition: service_healthy}
+      quiz: {condition: service_healthy}
+    healthcheck: *python-health
+
+  web:
+    build: {context: ./web, dockerfile: ../docker/web.Dockerfile}
+    image: ai-arcade-web
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      NUXT_GATEWAY_URL: http://gateway:8300
+      NUXT_TRUST_PROXY: "false"
+    ports: ["127.0.0.1:3100:3100"]
+    networks:
+      arcade:
+        ipv4_address: 172.30.42.10
+    depends_on:
+      gateway: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+networks:
+  arcade:
+    ipam:
+      config: [{subnet: 172.30.42.0/24}]
+
+volumes:
+  arcade-secrets:
+  postgres-data:
+  mystery-data:
+  arcade-calls:
+  arcade-logs:

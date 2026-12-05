@@ -1,0 +1,2 @@
+{"date": "2026-12-05 16:44", "model": "real", "mystery": {"passed": 24, "cases": 24, "pass": true}, "kitchen": {"passed": 25, "cases": 25, "pass": true}, "quiz": {"passed": 25, "cases": 25, "pass": true}}
+{"date": "2026-12-05 16:56", "model": "fake", "mystery": {"passed": 24, "cases": 24, "pass": true}, "kitchen": {"passed": 25, "cases": 25, "pass": true}, "quiz": {"passed": 25, "cases": 25, "pass": true}}

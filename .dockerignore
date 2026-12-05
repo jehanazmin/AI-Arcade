@@ -1,0 +1,23 @@
+# Never inside an image
+.env
+.env.*
+!.env.example
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/*.sqlite
+**/*.sqlite-*
+logs
+traces
+reports
+data
+evals/results
+docs
+web
+caddy
+*.pcap
+*.pcapng
+dist
+release

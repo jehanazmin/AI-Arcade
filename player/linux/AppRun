@@ -1,0 +1,11 @@
+#!/bin/sh
+# AI Arcade AppImage entry point: run the launcher with the bundled Python.
+HERE="$(dirname "$(readlink -f "$0")")"
+APP="$HERE/opt/ai-arcade"
+unset PYTHONHOME PYTHONPATH
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+TCL="$(ls -d "$APP"/runtime/lib/tcl8* 2>/dev/null | head -n 1)"
+TK="$(ls -d "$APP"/runtime/lib/tk8* 2>/dev/null | head -n 1)"
+[ -n "$TCL" ] && export TCL_LIBRARY="$TCL"
+[ -n "$TK" ] && export TK_LIBRARY="$TK"
+exec "$APP/runtime/bin/python3" "$APP/app/player/launcher.py" "$@"

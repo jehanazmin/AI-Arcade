@@ -1,0 +1,132 @@
+{
+  "title": "Midnight at Ravenhollow",
+  "setting": "Ravenhollow Manor on a stormy autumn night in 1928",
+  "victim": "Lord Edmund Ravenhollow",
+  "intro": "At the stroke of midnight the household found Lord Edmund Ravenhollow slumped over the desk in his study. The storm has cut the roads, so everyone who was in the house tonight is still here. Question the suspects, search the rooms, read the case files, then name the killer and the weapon. You have one accusation.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Lady Margaret Ravenhollow",
+      "role": "the victim's wife",
+      "relation": "Wife of Lord Edmund for twenty-two years",
+      "portrait": "margaret",
+      "voice": "cool, precise and aristocratic; she often answers a question with another question",
+      "alibi": "reading alone in the library from ten o'clock until the alarm was raised",
+      "knows": [
+        "Edmund meant to sign a new will this week",
+        "she heard raised voices from the direction of the study at about eleven"
+      ],
+      "hides": [
+        "she had packed a trunk and planned to leave Edmund for good next week"
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Victor Hale",
+      "role": "the victim's business partner",
+      "relation": "Partner in the Ravenhollow shipping firm",
+      "portrait": "victor",
+      "voice": "loud and charming like a salesman, laughs too much, calls the detective 'old sport'",
+      "alibi": "playing billiards alone, then smoking a cigar on the terrace",
+      "knows": [
+        "the shipping firm is close to ruin",
+        "Edmund blamed him for the losses"
+      ],
+      "hides": [
+        "he argued with Edmund at nine o'clock and threatened to take him to court"
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "Clara Finch",
+      "role": "the housekeeper",
+      "relation": "Housekeeper at Ravenhollow for twenty years",
+      "portrait": "clara",
+      "voice": "nervous and polite, short sentences, says 'sir' or 'madam' often",
+      "alibi": "in the kitchen finishing the washing-up, then in her room",
+      "knows": [
+        "she carried the brandy tray to the study at half past ten and the glass was clean",
+        "she saw a lamp moving in the conservatory a little before eleven"
+      ],
+      "hides": [
+        "she has been quietly selling silver spoons to pay her brother's debts"
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Dr. Julian Moss",
+      "role": "the family doctor",
+      "relation": "Physician to the family for ten years",
+      "portrait": "doctor",
+      "voice": "calm and soothing, uses medical words, never says no directly",
+      "alibi": "seeing to Lady Margaret's headache, then waiting in the hall for the car",
+      "knows": [
+        "Lord Edmund had a weak heart and took heart drops every night",
+        "foxglove leaves contain a heart medicine that is deadly in a large dose"
+      ],
+      "hides": [
+        "he went to the study at eleven to talk about the new will",
+        "Lord Edmund had found out about some forged prescriptions and threatened to report him",
+        "he walked back through the conservatory instead of the main hall"
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Oliver Ravenhollow",
+      "role": "the victim's nephew",
+      "relation": "Nephew and heir under the old will",
+      "portrait": "oliver",
+      "voice": "bored and sarcastic young man who drawls and rolls his eyes",
+      "alibi": "asleep in his room after too much wine at dinner",
+      "knows": [
+        "the new will would leave him nothing",
+        "he heard footsteps on the side stairs a little after eleven"
+      ],
+      "hides": [
+        "he owes a large gambling debt to a club in London"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "Study",
+      "description": "Lord Edmund's oak-panelled study. The body was found slumped over the desk beside a brandy tray.",
+      "clues": [
+        {"id": "c1", "text": "The brandy glass on the desk holds a bitter-smelling green residue. There is not a single wound on the body."},
+        {"id": "c2", "text": "The desk diary has one entry for tonight: 'J.M., 11 pm, the new will. No more lies.'"}
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Library",
+      "description": "A long room of dusty shelves and a dying fire, across the hall from the study.",
+      "clues": [
+        {"id": "c3", "text": "A novel lies open beside a candle that burned for more than two hours, with a lady's reading glasses resting on the page."}
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Kitchen",
+      "description": "A warm stone kitchen with copper pans and a back door to the garden.",
+      "clues": [
+        {"id": "c4", "text": "The housekeeper's tray book reads: 'Brandy to the study, 10.30 pm, fresh clean glass.'"}
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "Conservatory",
+      "description": "A glass room full of rare plants, with a side door that opens onto the stairs to the study.",
+      "clues": [
+        {"id": "c5", "text": "A potted foxglove has several leaves freshly cut with a sharp, clean blade."},
+        {"id": "c6", "text": "A glass medicine dropper, rinsed clean, has been pushed into the soil of the foxglove pot."}
+      ]
+    }
+  ],
+  "weapons": [
+    {"id": "w1", "name": "Silver letter opener"},
+    {"id": "w2", "name": "Foxglove poison in the brandy"},
+    {"id": "w3", "name": "Brass candlestick"},
+    {"id": "w4", "name": "Pistol from the gun room"}
+  ]
+}

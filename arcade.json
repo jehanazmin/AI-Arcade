@@ -1,0 +1,52 @@
+{
+  "web_url": "http://localhost:3100",
+  "health_path": "/api/health",
+  "register": {
+    "path": "/api/auth/register",
+    "fields": {"email": "email", "username": "username", "password": "password", "again": "password_again"}
+  },
+  "login": {"path": "/api/auth/login", "fields": {"email": "email", "password": "password"}},
+  "logout_path": "/api/auth/logout",
+  "forgot": {"path": "/api/auth/forgot", "field": "email"},
+  "me_path": "/api/me",
+  "games": {
+    "mystery": {
+      "new": "/api/games/mystery/games",
+      "new_body": {},
+      "get": "/api/games/mystery/games/{id}",
+      "action": "/api/games/mystery/games/{id}/ask",
+      "action_body": {"suspect": "s1", "question": "Where were you last night?"},
+      "id_field": "id",
+      "leaderboard": "/api/leaderboard/mystery"
+    },
+    "kitchen": {
+      "new": "/api/games/kitchen/orders",
+      "new_body": {"ingredients": ["rice", "eggs", "carrot", "spring onion"], "allergies": [], "servings": 2},
+      "get": "/api/games/kitchen/orders/{id}",
+      "action": "/api/games/kitchen/orders",
+      "action_body": {"ingredients": ["pasta", "tomato", "garlic", "basil"], "allergies": ["nuts"], "servings": 2},
+      "id_field": "id",
+      "leaderboard": "/api/leaderboard/kitchen",
+      "note": "A Fridge Wars game is one order: POST new starts the crew (202) and GET polls until status is no longer 'cooking'. There is no further move, so the action places another order."
+    },
+    "quiz": {
+      "new": "/api/games/quiz/games",
+      "new_body": {"topic": "Space"},
+      "get": "/api/games/quiz/games/{id}",
+      "action": "/api/games/quiz/games/{id}/next",
+      "action_body": {},
+      "answer": "/api/games/quiz/games/{id}/answer",
+      "answer_body": {"choice": 0},
+      "finish": "/api/games/quiz/games/{id}/finish",
+      "id_field": "id",
+      "leaderboard": "/api/leaderboard/quiz",
+      "note": "Each round: POST action (next question), POST answer with choice 0-3, then POST finish to reveal and score."
+    }
+  },
+  "internal_urls": ["http://127.0.0.1:8301", "http://127.0.0.1:8302", "http://127.0.0.1:8303"],
+  "start_command": "docker compose up --build -d",
+  "eval_command": "docker compose exec -T gateway python /app/evals/run.py --model fake",
+  "report_command": "docker compose exec -T gateway python /app/report.py --runs 20 --yes",
+  "eval_command_local": "python evals/run.py --model fake",
+  "report_command_local": "python report.py --runs 20 --yes"
+}

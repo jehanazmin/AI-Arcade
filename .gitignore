@@ -1,0 +1,47 @@
+# Secrets: the real .env is never committed
+.env
+.env.*
+!.env.example
+
+# Virtual environments (one per service)
+.venv/
+.venvs/
+venv/
+*/.venv/
+*/venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Reports are created by report.py
+reports/
+
+# Traces hold full prompts: developer machine only
+traces/
+
+# Caddy data (keys) and network captures never go to GitHub
+caddy/
+*.pcap
+*.pcapng
+
+# Player build output
+build/
+dist/
+
+.dev-pids

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Arcade
+Comment=Three AI games: Midnight Mansion, Fridge Wars, Quiz Showdown
+Exec=AppRun
+Icon=ai-arcade
+Terminal=false
+Categories=Game;

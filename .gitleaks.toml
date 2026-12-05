@@ -1,0 +1,12 @@
+# Secrets scan used by CI (.github/workflows/ci.yml). Real secrets are never in the repository;
+# the test files hold made-up values on purpose, so they are not reported.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up secrets in tests and examples"
+paths = [
+  '''(^|/)tests/''',
+  '''conftest\.py$''',
+  '''\.env\.example$''',
+]

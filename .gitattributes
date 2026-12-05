@@ -1,0 +1,9 @@
+# Same line endings for everyone, whatever their computer.
+* text=auto
+*.sh            text eol=lf
+player/linux/AppRun text eol=lf
+*.desktop       text eol=lf
+*.bat           text eol=crlf
+*.iss           text eol=crlf
+*.png           binary
+*.ico           binary

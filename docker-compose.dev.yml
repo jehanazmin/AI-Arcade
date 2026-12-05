@@ -1,0 +1,35 @@
+# Developer build: only the helpers (Postgres, Redis, Mailpit) in Docker.
+# The gateway, the games and the page run on your own machine, so you can edit and restart them.
+#
+#   docker compose -f docker-compose.dev.yml up -d      (scripts/start_dev does this for you)
+#
+# Ports are on 127.0.0.1 only. The database password comes from DEV_DB_PASSWORD in your .env,
+# which scripts/setup_dev.py fills with a random value.
+name: ai-arcade-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: arcade
+      POSTGRES_DB: arcade
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:?Run python scripts/setup_dev.py first, it sets DEV_DB_PASSWORD in .env}
+    ports: ["127.0.0.1:${DEV_DB_PORT:-15433}:5432"]
+    volumes: [dev-postgres:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:${DEV_REDIS_PORT:-6380}:6379"]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"    # the gateway sends reset emails here
+      - "127.0.0.1:8025:8025"    # read them at http://localhost:8025
+
+volumes:
+  dev-postgres:
